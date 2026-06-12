@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El docente como ciudadano digital activo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#29abe2;--celeste:#c5e8fd;--marino:#132c4f;--blanco:#fcfdfe;--azul-suave:#e8f6fe;--texto:#3a5070;--azul-medio:#1a7eb8}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--blanco);color:var(--marino)}
+
+.prog-bar{position:fixed;top:0;left:0;height:3px;background:var(--azul);z-index:200;transition:width .4s ease}
+.slides-wrapper{width:100%;height:100vh;overflow:hidden}
+.slides-track{display:flex;height:100%;transition:transform .6s cubic-bezier(.77,0,.175,1)}
+.slide{min-width:100%;height:100%;overflow-y:auto}
+.slide-inner{min-height:calc(100% - 80px);display:flex;flex-direction:column;justify-content:center;padding:3.5rem 3rem 2rem;max-width:920px;margin:0 auto;width:100%}
+
+/* NAV */
+.nav-bar{position:fixed;bottom:0;left:0;right:0;background:var(--blanco);border-top:1.5px solid var(--celeste);display:flex;align-items:center;justify-content:space-between;padding:.9rem 2rem;z-index:100;gap:1rem}
+.nav-btn{display:flex;align-items:center;gap:8px;background:var(--blanco);border:1.5px solid var(--celeste);color:var(--marino);font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;padding:9px 22px;border-radius:100px;cursor:pointer;transition:all .2s;min-width:110px;justify-content:center}
+.nav-btn:hover:not(:disabled){background:var(--azul);border-color:var(--azul);color:#fff}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.nav-center{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+.slide-title-nav{font-size:.78rem;font-weight:600;color:var(--azul);text-align:center}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--celeste);cursor:pointer;border:none;padding:0;transition:all .25s}
+.dot.active{background:var(--azul);width:22px;border-radius:100px}
+
+/* SAVE BTN */
+.save-btn{display:inline-flex;align-items:center;gap:7px;background:var(--azul-suave);border:1.5px solid var(--celeste);color:var(--marino);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;padding:8px 18px;border-radius:100px;cursor:pointer;transition:all .2s}
+.save-btn:hover{background:var(--azul);border-color:var(--azul);color:#fff}
+.save-btn.saved{background:#edfaf4;border-color:#5ecb9e;color:#0a6b45}
+
+/* TIPOGRAFÍA */
+.slide-label{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--azul);margin-bottom:1.25rem}
+.slide-label::before{content:'';width:28px;height:2px;background:var(--azul);border-radius:2px;display:block}
+.slide-title{font-family:'DM Serif Display',serif;font-size:clamp(1.9rem,4vw,2.9rem);color:var(--marino);line-height:1.15;margin-bottom:1.25rem}
+.slide-title em{color:var(--azul);font-style:italic}
+.lead{font-size:1.05rem;line-height:1.85;color:var(--texto);margin-bottom:1.25rem}
+.lead strong{color:var(--marino);font-weight:600}
+.instr{display:flex;align-items:center;gap:10px;background:var(--azul-suave);border:1.5px solid var(--celeste);border-radius:12px;padding:.75rem 1.25rem;font-size:.85rem;color:var(--texto);margin-bottom:1.5rem}
+.reset-btn{background:var(--blanco);border:1.5px solid var(--celeste);color:var(--texto);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;padding:7px 18px;border-radius:100px;cursor:pointer;transition:all .2s;margin-top:.9rem;display:inline-block}
+.reset-btn:hover{border-color:var(--azul);color:var(--azul)}
+
+/* PORTADA */
+.s0{background:var(--azul-suave)}
+.portada-tag{display:inline-block;background:var(--celeste);color:var(--azul-medio);font-size:.72rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:6px 18px;border-radius:100px;border:1px solid rgba(41,171,226,.3);margin-bottom:2rem}
+.portada-title{font-family:'DM Serif Display',serif;font-size:clamp(2rem,5vw,3.6rem);color:var(--marino);line-height:1.08;margin-bottom:1.5rem}
+.portada-title em{color:var(--azul);font-style:italic}
+.portada-sub{font-size:1.05rem;color:var(--texto);max-width:560px;line-height:1.75;margin-bottom:2.5rem}
+.portada-toc{display:flex;flex-direction:column;gap:10px}
+.toc-item{display:flex;align-items:center;gap:12px;background:var(--blanco);border:1.5px solid var(--celeste);border-radius:12px;padding:.75rem 1.1rem;cursor:pointer;transition:all .2s;text-align:left}
+.toc-item:hover{border-color:var(--azul);background:var(--celeste)}
+.toc-num{font-size:.68rem;font-weight:700;color:var(--azul-medio);background:var(--celeste);min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.toc-item:hover .toc-num{background:var(--azul);color:#fff}
+.toc-text{font-size:.88rem;font-weight:500;color:var(--marino)}
+.toc-badge{margin-left:auto;font-size:.7rem;font-weight:700;background:var(--azul-suave);color:var(--azul-medio);border:1px solid rgba(41,171,226,.3);padding:3px 10px;border-radius:100px;white-space:nowrap}
+
+/* FLIP CARDS */
+.s1{background:var(--blanco)}
+.flip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
+.flip-card{perspective:900px;height:155px;cursor:pointer}
+.flip-card-inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d}
+.flip-card.flipped .flip-card-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{position:absolute;inset:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip-front{background:var(--azul-suave);border:1.5px solid var(--celeste)}
+.flip-front:hover{border-color:var(--azul)}
+.flip-back{background:var(--azul);border:1.5px solid var(--azul);transform:rotateY(180deg)}
+.flip-icon{font-size:1.8rem;margin-bottom:.4rem}
+.flip-front-title{font-family:'DM Serif Display',serif;font-size:.95rem;color:var(--marino);line-height:1.3}
+.flip-hint{font-size:.68rem;color:var(--azul);margin-top:.35rem;font-weight:600}
+.flip-back p{font-size:.8rem;color:#fff;line-height:1.6}
+
+/* DRAG */
+.s2{background:var(--azul-suave)}
+.drag-layout{display:grid;grid-template-columns:1fr 1.1fr;gap:1.5rem}
+.pool-title{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--texto);margin-bottom:8px}
+.chip-pool{display:flex;flex-direction:column;gap:8px;min-height:60px}
+.chip{background:var(--blanco);border:1.5px solid var(--celeste);color:var(--marino);font-size:.85rem;font-weight:500;padding:9px 14px;border-radius:12px;cursor:grab;user-select:none;transition:all .2s}
+.chip:hover{border-color:var(--azul);background:var(--celeste)}
+.chip.dragging{opacity:.3}
+.chip.placed{background:var(--azul);color:#fff;border-color:var(--azul);cursor:default}
+.chip.wrong-flash{background:#fde8e8;border-color:#f5a0a0}
+.drop-cols{display:flex;flex-direction:column;gap:10px}
+.drop-col-title{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--texto);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.drop-zone{min-height:56px;border:2px dashed var(--celeste);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:var(--blanco);transition:all .2s;font-size:.78rem;color:rgba(58,80,112,.35)}
+.drop-zone.over{border-color:var(--azul);background:rgba(41,171,226,.05)}
+.drag-feedback{margin-top:.75rem;font-size:.88rem;font-weight:600;color:var(--azul);min-height:1.4rem}
+
+/* VF */
+.s3{background:var(--blanco)}
+.vf-item{background:var(--azul-suave);border:1.5px solid var(--celeste);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:12px}
+.vf-statement{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--marino);margin-bottom:.9rem;line-height:1.4}
+.vf-btns{display:flex;gap:10px}
+.vf-btn{padding:8px 22px;border-radius:100px;border:1.5px solid var(--celeste);background:var(--blanco);color:var(--marino);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.vf-btn:hover:not(:disabled){border-color:var(--azul);background:var(--celeste)}
+.vf-btn.correct{background:var(--azul);color:#fff;border-color:var(--azul)}
+.vf-btn.wrong{background:#fde8e8;color:#8b2020;border-color:#f5a0a0}
+.vf-feedback{font-size:.82rem;margin-top:.55rem;font-weight:600;min-height:18px}
+
+/* QUIZ */
+.s4{background:var(--azul-suave)}
+.quiz-box{background:var(--blanco);border:1.5px solid var(--celeste);border-radius:18px;padding:1.5rem}
+.quiz-q{font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--marino);margin-bottom:1rem;line-height:1.4}
+.quiz-opts{display:flex;flex-direction:column;gap:8px}
+.quiz-opt{background:var(--azul-suave);border:1.5px solid var(--celeste);color:var(--marino);font-family:'DM Sans',sans-serif;font-size:.88rem;padding:10px 16px;border-radius:12px;cursor:pointer;text-align:left;transition:all .2s}
+.quiz-opt:hover:not(:disabled){border-color:var(--azul);background:var(--celeste)}
+.quiz-opt.ok{background:#edfaf4;border-color:#5ecb9e;color:#0a6b45;font-weight:600}
+.quiz-opt.ko{background:#fef2f2;border-color:#f5a0a0;color:#8b2020}
+.quiz-fb{margin-top:.75rem;font-size:.88rem;line-height:1.65;min-height:1.5rem;padding:.5rem .75rem;border-radius:10px}
+.quiz-fb.ok{background:#edfaf4;color:#0a6b45}
+.quiz-fb.ko{background:#fef2f2;color:#8b2020}
+.quiz-nav{display:flex;align-items:center;gap:12px;margin-top:.9rem}
+.quiz-counter{font-size:.8rem;color:var(--texto)}
+.qnav-btn{background:var(--blanco);border:1.5px solid var(--celeste);color:var(--marino);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;padding:6px 16px;border-radius:100px;cursor:pointer;transition:all .2s}
+.qnav-btn:hover:not(:disabled){background:var(--azul);border-color:var(--azul);color:#fff}
+.qnav-btn:disabled{opacity:.3;cursor:default}
+
+/* SORT */
+.s5{background:var(--blanco)}
+.sort-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.sort-source{display:flex;flex-direction:column;gap:8px;min-height:80px}
+.sort-chip{background:var(--azul-suave);border:1.5px solid var(--celeste);color:var(--marino);font-size:.84rem;font-weight:500;padding:9px 13px;border-radius:12px;cursor:grab;user-select:none;transition:all .2s;display:flex;align-items:center;gap:8px}
+.sort-chip:hover{border-color:var(--azul);background:var(--celeste)}
+.sort-chip.dragging{opacity:.3}
+.sort-chip.correct{background:#edfaf4;border-color:#5ecb9e;color:#0a6b45;cursor:default}
+.sort-chip.wrong-anim{background:#fde8e8;border-color:#f5a0a0}
+.sort-targets{display:flex;flex-direction:column;gap:12px}
+.sort-zone-title{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--texto);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.sort-zone{min-height:70px;border:2px dashed var(--celeste);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:var(--azul-suave);transition:all .2s;font-size:.78rem;color:rgba(58,80,112,.35)}
+.sort-zone.over{border-color:var(--azul);background:rgba(41,171,226,.05)}
+.sort-feedback{margin-top:.75rem;font-size:.88rem;font-weight:600;color:var(--azul);min-height:1.4rem}
+
+/* COMPLETAR */
+.s6{background:var(--azul-suave)}
+.complete-item{background:var(--blanco);border:1.5px solid var(--celeste);border-radius:14px;padding:1rem 1.25rem;margin-bottom:12px}
+.complete-text{font-size:1rem;color:var(--marino);line-height:2.2;font-weight:500}
+.blank{border:none;border-bottom:2px solid var(--azul);background:transparent;font-size:1rem;color:var(--azul);font-weight:600;width:150px;outline:none;text-align:center;padding:2px 4px;font-family:'DM Sans',sans-serif}
+.blank.ok{border-bottom-color:#5ecb9e;color:#0a6b45}
+.blank.error{border-bottom-color:#f5a0a0;color:#8b2020}
+.blanks-btns{display:flex;gap:10px;margin-top:1rem}
+
+/* REFLEXIÓN */
+.s7{background:var(--blanco)}
+.reflex-box{background:var(--azul-suave);border:1.5px solid var(--celeste);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:14px}
+.reflex-q{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--marino);margin-bottom:.75rem;line-height:1.4}
+textarea.reflex-ta{width:100%;border:1.5px solid var(--celeste);border-radius:10px;padding:10px 14px;font-size:.9rem;font-family:'DM Sans',sans-serif;color:var(--marino);background:var(--blanco);resize:vertical;min-height:80px;outline:none}
+textarea.reflex-ta:focus{border-color:var(--azul)}
+
+/* CIERRE */
+.s8{background:var(--azul-suave)}
+.s8 .slide-inner{align-items:center;text-align:center}
+.cierre-deco{width:56px;height:4px;background:var(--azul);border-radius:2px;margin:0 auto 2.5rem}
+.cierre-quote{font-family:'DM Serif Display',serif;font-size:clamp(1.4rem,3.2vw,2.2rem);color:var(--marino);max-width:680px;line-height:1.35;margin-bottom:1.5rem}
+.cierre-quote em{color:var(--azul);font-style:italic}
+.cierre-sub{font-size:1rem;color:var(--texto);max-width:480px;line-height:1.75;margin-bottom:2rem}
+.score-box{background:var(--blanco);border:1.5px solid var(--celeste);border-radius:14px;padding:.9rem 1.5rem;margin-bottom:1.5rem;font-size:.88rem;color:var(--texto)}
+.score-box strong{color:var(--azul);font-size:1.05rem}
+.cierre-restart{display:inline-flex;align-items:center;gap:8px;background:var(--blanco);border:1.5px solid var(--celeste);color:var(--marino);font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;padding:10px 24px;border-radius:100px;cursor:pointer;transition:all .2s}
+.cierre-restart:hover{background:var(--azul);border-color:var(--azul);color:#fff}
+
+/* SAVED MODAL */
+.toast{position:fixed;top:24px;right:24px;background:var(--marino);color:#fff;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;padding:12px 20px;border-radius:12px;z-index:999;opacity:0;transform:translateY(-8px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+@media(max-width:640px){
+  .slide-inner{padding:2rem 1.5rem 2rem}
+  .nav-bar{padding:.75rem 1rem}
+  .nav-btn{min-width:80px;padding:8px 14px;font-size:.8rem}
+  .slide-title-nav{display:none}
+  .drag-layout,.sort-layout{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="prog-bar" id="progBar"></div>
+<div class="slides-wrapper">
+<div class="slides-track" id="slidesTrack">
+
+<!-- PORTADA -->
+<div class="slide s0">
+  <div class="slide-inner">
+    <div class="portada-tag">Ciudadanía Digital · Módulo Interactivo</div>
+    <h1 class="portada-title">El docente como <em>ciudadano digital</em> activo</h1>
+    <p class="portada-sub">Las prácticas digitales docentes no solo impactan en la vida personal o profesional: también funcionan como modelos para los y las estudiantes.</p>
+    <div class="portada-toc">
+      <button class="toc-item" onclick="goTo(1)"><span class="toc-num">1</span><span class="toc-text">El docente como ciudadano digital</span><span class="toc-badge">📖 Información</span></button>
+      <button class="toc-item" onclick="goTo(2)"><span class="toc-num">2</span><span class="toc-text">¿Qué implica ser docente digital?</span><span class="toc-badge">📖 Información</span></button>
+      <button class="toc-item" onclick="goTo(3)"><span class="toc-num">3</span><span class="toc-text">Más allá del uso instrumental</span><span class="toc-badge">📖 Información</span></button>
+      <button class="toc-item" onclick="goTo(4)"><span class="toc-num">4</span><span class="toc-text">¿Verdadero o falso?</span><span class="toc-badge">✅ Actividad</span></button>
+      <button class="toc-item" onclick="goTo(5)"><span class="toc-num">5</span><span class="toc-text">Clasificá las prácticas</span><span class="toc-badge">↔️ Arrastrá</span></button>
+      <button class="toc-item" onclick="goTo(6)"><span class="toc-num">6</span><span class="toc-text">Tarjetas de conceptos</span><span class="toc-badge">🔄 Flip cards</span></button>
+      <button class="toc-item" onclick="goTo(7)"><span class="toc-num">7</span><span class="toc-text">Completá las afirmaciones</span><span class="toc-badge">✏️ Completar</span></button>
+      <button class="toc-item" onclick="goTo(8)"><span class="toc-num">8</span><span class="toc-text">Reflexión final</span><span class="toc-badge">💬 Reflexión</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 1: INFO -->
+<div class="slide s1">
+  <div class="slide-inner">
+    <div class="slide-label">Módulo 1 — información</div>
+    <h2 class="slide-title">El docente como <em>ciudadano digital</em> activo</h2>
+    <p class="lead">Tradicionalmente, la ciudadanía se vinculaba con la participación política y social en espacios físicos. Sin embargo, actualmente gran parte de la vida pública ocurre también en entornos digitales.</p>
+    <p class="lead">Las personas participan en redes sociales, producen contenidos, opinan sobre acontecimientos, consumen información y establecen vínculos mediante plataformas digitales. <strong>En este contexto, las y los docentes son también ciudadanos digitales.</strong></p>
+    <div style="background:var(--azul-suave);border:1.5px solid var(--celeste);border-radius:16px;padding:1.25rem 1.5rem">
+      <p style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--azul);margin-bottom:.75rem">Esto significa que las y los docentes…</p>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+        <li style="display:flex;gap:10px;align-items:flex-start;font-size:.95rem;color:var(--texto)"><span style="color:var(--azul);font-weight:700;margin-top:2px">▸</span>Participan en entornos virtuales y construyen identidades digitales</li>
+        <li style="display:flex;gap:10px;align-items:flex-start;font-size:.95rem;color:var(--texto)"><span style="color:var(--azul);font-weight:700;margin-top:2px">▸</span>Producen y comparten información en plataformas tecnológicas</li>
+        <li style="display:flex;gap:10px;align-items:flex-start;font-size:.95rem;color:var(--texto)"><span style="color:var(--azul);font-weight:700;margin-top:2px">▸</span>Toman decisiones éticas vinculadas con el uso de tecnologías</li>
+        <li style="display:flex;gap:10px;align-items:flex-start;font-size:.95rem;color:var(--texto)"><span style="color:var(--azul);font-weight:700;margin-top:2px">▸</span>Funcionan como <strong>modelos culturales</strong> para sus estudiantes</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: INFO -->
+<div class="slide s2" style="background:var(--azul-suave)">
+  <div class="slide-inner">
+    <div class="slide-label">Módulo 1 — información</div>
+    <h2 class="slide-title">¿Qué implica ser <em>docente digital</em>?</h2>
+    <div style="background:var(--marino);border-radius:16px;padding:1.5rem 1.75rem;margin-bottom:1.5rem;position:relative">
+      <span style="font-size:3.5rem;color:var(--azul);position:absolute;top:-12px;left:18px;line-height:1">"</span>
+      <p style="font-size:1rem;color:var(--celeste);line-height:1.85;padding-top:.5rem">La manera en que un docente selecciona información, verifica fuentes, se comunica en línea o utiliza inteligencia artificial transmite <strong style="color:var(--azul)">formas de habitar el mundo digital.</strong></p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div style="background:var(--blanco);border:1.5px solid var(--celeste);border-radius:14px;padding:1rem 1.25rem"><p style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--azul);margin-bottom:.5rem">💬 Participa</p><p style="font-size:.9rem;color:var(--texto);line-height:1.6">En entornos virtuales y construye identidades digitales activas.</p></div>
+      <div style="background:var(--blanco);border:1.5px solid var(--celeste);border-radius:14px;padding:1rem 1.25rem"><p style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--azul);margin-bottom:.5rem">📤 Produce</p><p style="font-size:.9rem;color:var(--texto);line-height:1.6">Contenidos digitales, recursos y proyectos escolares en línea.</p></div>
+      <div style="background:var(--blanco);border:1.5px solid var(--celeste);border-radius:14px;padding:1rem 1.25rem"><p style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--azul);margin-bottom:.5rem">⚖️ Decide éticamente</p><p style="font-size:.9rem;color:var(--texto);line-height:1.6">Toma decisiones éticas vinculadas con el uso de tecnologías.</p></div>
+      <div style="background:var(--blanco);border:1.5px solid var(--celeste);border-radius:14px;padding:1rem 1.25rem"><p style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--azul);margin-bottom:.5rem">🔄 Modela</p><p style="font-size:.9rem;color:var(--texto);line-height:1.6">Funciona como referente cultural digital para sus estudiantes.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: INFO -->
+<div class="slide s3">
+  <div class="slide-inner">
+    <div class="slide-label">Módulo 2 — información</div>
+    <h2 class="slide-title">Más allá del <em>uso instrumental</em></h2>
+    <p class="lead">Durante mucho tiempo, la incorporación de tecnologías en educación estuvo centrada en aprender a utilizar herramientas. Sin embargo, <strong>saber usar aplicaciones no garantiza comprensión crítica.</strong></p>
+    <div style="background:var(--azul-suave);border:1.5px solid var(--celeste);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:1.25rem">
+      <p style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--marino);margin-bottom:.75rem">⚠️ Una persona puede manejar perfectamente redes sociales y aun así…</p>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+        <li style="display:flex;gap:10px;font-size:.95rem;color:var(--texto)"><span style="color:#e05c5c;font-weight:700">▸</span>Compartir noticias falsas</li>
+        <li style="display:flex;gap:10px;font-size:.95rem;color:var(--texto)"><span style="color:#e05c5c;font-weight:700">▸</span>Reproducir discursos discriminatorios</li>
+        <li style="display:flex;gap:10px;font-size:.95rem;color:var(--texto)"><span style="color:#e05c5c;font-weight:700">▸</span>Vulnerar la privacidad ajena</li>
+        <li style="display:flex;gap:10px;font-size:.95rem;color:var(--texto)"><span style="color:#e05c5c;font-weight:700">▸</span>Depender acríticamente de algoritmos</li>
+      </ul>
+    </div>
+    <div style="background:var(--marino);border-radius:14px;padding:1.1rem 1.4rem">
+      <p style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--azul);margin-bottom:.6rem">🧠 Por eso, las y los docentes necesitan comprender…</p>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:7px">
+        <li style="display:flex;gap:10px;font-size:.9rem;color:var(--celeste)"><span style="color:var(--azul)">▸</span>Cómo circula la información y funcionan los algoritmos</li>
+        <li style="display:flex;gap:10px;font-size:.9rem;color:var(--celeste)"><span style="color:var(--azul)">▸</span>Qué intereses económicos atraviesan las plataformas</li>
+        <li style="display:flex;gap:10px;font-size:.9rem;color:var(--celeste)"><span style="color:var(--azul)">▸</span>Qué efectos producen las tecnologías en la vida social</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: V/F -->
+<div class="slide s4">
+  <div class="slide-inner">
+    <div class="slide-label">Actividad 1 — verdadero o falso</div>
+    <h2 class="slide-title">¿Verdadero <em>o falso?</em></h2>
+    <p class="lead" style="margin-bottom:1rem">Leé cada afirmación y decidí si es verdadera o falsa.</p>
+    <div class="vf-item" id="vf0">
+      <div class="vf-statement">Saber usar redes sociales garantiza una ciudadanía digital crítica.</div>
+      <div class="vf-btns"><button class="vf-btn" onclick="checkVF(0,'V','F')">Verdadero</button><button class="vf-btn" onclick="checkVF(0,'F','F')">Falso</button></div>
+      <div class="vf-feedback" id="vf-fb0"></div>
+    </div>
+    <div class="vf-item" id="vf1">
+      <div class="vf-statement">Los docentes también construyen identidades digitales en entornos virtuales.</div>
+      <div class="vf-btns"><button class="vf-btn" onclick="checkVF(1,'V','V')">Verdadero</button><button class="vf-btn" onclick="checkVF(1,'F','V')">Falso</button></div>
+      <div class="vf-feedback" id="vf-fb1"></div>
+    </div>
+    <div class="vf-item" id="vf2">
+      <div class="vf-statement">Las prácticas digitales de un docente no tienen impacto en sus estudiantes.</div>
+      <div class="vf-btns"><button class="vf-btn" onclick="checkVF(2,'V','F')">Verdadero</button><button class="vf-btn" onclick="checkVF(2,'F','F')">Falso</button></div>
+      <div class="vf-feedback" id="vf-fb2"></div>
+    </div>
+    <div class="vf-item" id="vf3">
+      <div class="vf-statement">La ciudadanía digital requiere capacidades críticas, éticas y reflexivas.</div>
+      <div class="vf-btns"><button class="vf-btn" onclick="checkVF(3,'V','V')">Verdadero</button><button class="vf-btn" onclick="checkVF(3,'F','V')">Falso</button></div>
+      <div class="vf-feedback" id="vf-fb3"></div>
+    </div>
+    <div id="vf-score" style="display:none;margin-top:.75rem;background:var(--azul-suave);border:1.5px solid var(--celeste);border-radius:12px;padding:.75rem 1.1rem;font-size:.9rem;font-weight:600;color:var(--azul)"></div>
+  </div>
+</div>
+
+<!-- SLIDE 5: DRAG -->
+<div class="slide s5">
+  <div class="slide-inner">
+    <div class="slide-label">Actividad 2 — arrastrá</div>
+    <h2 class="slide-title">Clasificá las <em>prácticas digitales</em></h2>
+    <p class="lead" style="margin-bottom:.75rem">Arrastrá cada práctica a la categoría correcta.</p>
+    <div class="instr"><span>↔️</span> Arrastrá cada competencia a la columna que corresponde.</div>
+    <div class="drag-layout">
+      <div>
+        <div class="pool-title">Prácticas disponibles</div>
+        <div class="chip-pool" id="chipPool">
+          <div class="chip" draggable="true" data-correct="tecnica" data-id="d1">📱 Usar una aplicación</div>
+          <div class="chip" draggable="true" data-correct="critica" data-id="d2">🕵️ Verificar fuentes de información</div>
+          <div class="chip" draggable="true" data-correct="etica" data-id="d3">🔒 Respetar la privacidad ajena</div>
+          <div class="chip" draggable="true" data-correct="tecnica" data-id="d4">📷 Instalar una aplicación</div>
+          <div class="chip" draggable="true" data-correct="critica" data-id="d5">🧭 Comprender cómo funcionan los algoritmos</div>
+          <div class="chip" draggable="true" data-correct="etica" data-id="d6">⚖️ No compartir datos de terceros</div>
+        </div>
+        <button class="reset-btn" onclick="resetDrag()">↩️ Reiniciar</button>
+      </div>
+      <div class="drop-cols">
+        <div><div class="drop-col-title">🔧 Habilidad técnica</div><div class="drop-zone" id="zone-tecnica" data-zone="tecnica">Soltá acá</div></div>
+        <div><div class="drop-col-title">🧠 Pensamiento crítico</div><div class="drop-zone" id="zone-critica" data-zone="critica">Soltá acá</div></div>
+        <div><div class="drop-col-title">⚖️ Responsabilidad ética</div><div class="drop-zone" id="zone-etica" data-zone="etica">Soltá acá</div></div>
+        <div class="drag-feedback" id="dragFeedback"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: FLIP CARDS -->
+<div class="slide s6" style="background:var(--azul-suave)">
+  <div class="slide-inner">
+    <div class="slide-label">Actividad 3 — flip cards</div>
+    <h2 class="slide-title">Tarjetas de <em>conceptos clave</em></h2>
+    <p class="lead" style="margin-bottom:.75rem">Girá cada tarjeta para ver su definición.</p>
+    <div class="instr"><span>🔄</span> Hacé clic en cada tarjeta para ver el reverso.</div>
+    <div class="flip-grid">
+      <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-card-inner"><div class="flip-front"><div class="flip-icon">🌐</div><div class="flip-front-title">Ciudadanía digital</div><div class="flip-hint">tocá para girar</div></div><div class="flip-back"><p>Capacidades técnicas, críticas y éticas para participar activamente y responsablemente en entornos digitales.</p></div></div></div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-card-inner"><div class="flip-front"><div class="flip-icon">🪪</div><div class="flip-front-title">Identidad digital</div><div class="flip-hint">tocá para girar</div></div><div class="flip-back"><p>Representación de una persona en el entorno virtual a través de sus acciones, contenidos y perfiles en línea.</p></div></div></div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-card-inner"><div class="flip-front"><div class="flip-icon">🏫</div><div class="flip-front-title">Mediador cultural</div><div class="flip-hint">tocá para girar</div></div><div class="flip-back"><p>Rol docente que transmite formas de habitar y relacionarse con el mundo digital a sus estudiantes.</p></div></div></div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-card-inner"><div class="flip-front"><div class="flip-icon">🔍</div><div class="flip-front-title">Pensamiento crítico digital</div><div class="flip-hint">tocá para girar</div></div><div class="flip-back"><p>Capacidad de analizar, cuestionar y evaluar información, algoritmos e intereses detrás de las plataformas.</p></div></div></div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-card-inner"><div class="flip-front"><div class="flip-icon">🎬</div><div class="flip-front-title">Producción de cultura digital</div><div class="flip-hint">tocá para girar</div></div><div class="flip-back"><p>Creación activa de contenidos y redes en entornos digitales, más allá del consumo pasivo de tecnología.</p></div></div></div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-card-inner"><div class="flip-front"><div class="flip-icon">⚙️</div><div class="flip-front-title">Algoritmo</div><div class="flip-hint">tocá para girar</div></div><div class="flip-back"><p>Conjunto de instrucciones que determina qué contenidos ven los usuarios en plataformas digitales, según sus intereses y conductas.</p></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: COMPLETAR -->
+<div class="slide s7">
+  <div class="slide-inner">
+    <div class="slide-label">Actividad 4 — completar</div>
+    <h2 class="slide-title">Completá las <em>afirmaciones</em></h2>
+    <p class="lead" style="margin-bottom:1rem">Escribí la palabra correcta en cada espacio en blanco.</p>
+    <div class="complete-item"><div class="complete-text">La ciudadanía digital requiere capacidades <input class="blank" id="b1" placeholder="…"> éticas y reflexivas.</div></div>
+    <div class="complete-item"><div class="complete-text">Los docentes también producen <input class="blank" id="b2" placeholder="…"> digital, no solo consumen tecnología.</div></div>
+    <div class="complete-item"><div class="complete-text">Saber usar aplicaciones no garantiza comprensión <input class="blank" id="b3" placeholder="…"> de las tecnologías.</div></div>
+    <div class="blanks-btns">
+      <button class="nav-btn" onclick="checkBlanks()" style="min-width:auto;padding:9px 22px">Verificar</button>
+      <button class="reset-btn" onclick="resetBlanks()" style="margin-top:0">Reiniciar</button>
+    </div>
+    <div style="margin-top:.75rem;font-size:.85rem;font-weight:600;min-height:1.4rem;color:var(--azul)" id="blanks-result"></div>
+    <p style="margin-top:.75rem;font-size:.8rem;color:var(--texto)">💡 Pista: <em>críticas · cultura · crítica</em></p>
+  </div>
+</div>
+
+<!-- SLIDE 8: REFLEXIÓN / CIERRE -->
+<div class="slide s8">
+  <div class="slide-inner">
+    <div class="cierre-deco"></div>
+    <div class="slide-label" style="justify-content:center">Cierre — reflexión</div>
+    <p class="cierre-quote">Educar en entornos digitales implica formar <em>ciudadanía crítica</em>, promover ética y construir prácticas responsables.</p>
+    <p class="cierre-sub">La escuela puede convertirse en un espacio donde las tecnologías sean analizadas críticamente y utilizadas desde perspectivas democráticas y humanas.</p>
+    <div class="reflex-box" style="width:100%;max-width:600px;text-align:left">
+      <div class="reflex-q">¿De qué manera tus prácticas digitales cotidianas pueden funcionar como modelo para tus estudiantes?</div>
+      <textarea class="reflex-ta" id="ref1" placeholder="Escribí tu reflexión aquí…"></textarea>
+    </div>
+    <div class="reflex-box" style="width:100%;max-width:600px;text-align:left">
+      <div class="reflex-q">¿Qué aspecto de tu ciudadanía digital querés fortalecer como docente?</div>
+      <textarea class="reflex-ta" id="ref2" placeholder="Escribí tu reflexión aquí…"></textarea>
+    </div>
+    <button class="cierre-restart" onclick="goTo(0)" style="margin-top:.5rem">↩️ Volver al inicio</button>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- NAV BAR -->
+<nav class="nav-bar">
+  <button class="nav-btn" id="btnPrev" onclick="prevSlide()" disabled>← Anterior</button>
+  <div class="nav-center">
+    <div class="slide-title-nav" id="navTitle">Portada</div>
+    <div class="dots" id="dotsContainer"></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="save-btn" id="saveBtn" onclick="saveProgress()">💾 Guardar</button>
+    <button class="nav-btn" id="btnNext" onclick="nextSlide()">Siguiente →</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast">✅ Progreso guardado</div>
+
+<script>
+const TITLES=['Portada','Ciudadanía digital','Docente digital','Uso instrumental','Verdadero/Falso','Clasificá prácticas','Flip cards','Completar','Reflexión'];
+const track=document.getElementById('slidesTrack');
+const btnPrev=document.getElementById('btnPrev');
+const btnNext=document.getElementById('btnNext');
+const navTitle=document.getElementById('navTitle');
+const dotsContainer=document.getElementById('dotsContainer');
+const progBar=document.getElementById('progBar');
+let current=0;const total=TITLES.length;
+
+TITLES.forEach((_,i)=>{
+  const d=document.createElement('button');
+  d.className='dot'+(i===0?' active':'');
+  d.onclick=()=>goTo(i);
+  dotsContainer.appendChild(d);
+});
+
+function updateUI(){
+  track.style.transform=`translateX(-${current*100}%)`;
+  btnPrev.disabled=current===0;btnNext.disabled=current===total-1;
+  navTitle.textContent=TITLES[current];
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===current));
+  progBar.style.width=((current/(total-1))*100)+'%';
+  document.querySelectorAll('.slide')[current].scrollTop=0;
+}
+function goTo(n){current=Math.max(0,Math.min(total-1,n));updateUI()}
+function nextSlide(){goTo(current+1)}function prevSlide(){goTo(current-1)}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')nextSlide();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')prevSlide();
+});
+updateUI();
+
+/* SAVE */
+async function saveProgress(){
+  const data={
+    vfAnswers:vfState,
+    dragPlaced:getDragState(),
+    blanks:{b1:document.getElementById('b1').value,b2:document.getElementById('b2').value,b3:document.getElementById('b3').value},
+    reflections:{r1:document.getElementById('ref1').value,r2:document.getElementById('ref2').value},
+    slide:current,
+    savedAt:new Date().toLocaleString('es-AR')
+  };
+  try{
+    await window.storage.set('ciudadania_progreso', JSON.stringify(data));
+    const btn=document.getElementById('saveBtn');
+    btn.classList.add('saved');btn.textContent='✅ Guardado';
+    const toast=document.getElementById('toast');
+    toast.textContent='✅ Progreso guardado en este dispositivo';
+    toast.classList.add('show');
+    setTimeout(()=>{toast.classList.remove('show');btn.classList.remove('saved');btn.textContent='💾 Guardar';},2800);
+  } catch(e){
+    const toast=document.getElementById('toast');
+    toast.textContent='❌ No se pudo guardar. Intentá de nuevo.';
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),2500);
+  }
+}
+
+async function loadProgress(){
+  try{
+    const result=await window.storage.get('ciudadania_progreso');
+    if(!result)return;
+    const data=JSON.parse(result.value);
+    // blanks
+    if(data.blanks){
+      ['b1','b2','b3'].forEach(k=>{if(data.blanks[k])document.getElementById(k).value=data.blanks[k]});
+    }
+    // reflections
+    if(data.reflections){
+      if(data.reflections.r1)document.getElementById('ref1').value=data.reflections.r1;
+      if(data.reflections.r2)document.getElementById('ref2').value=data.reflections.r2;
+    }
+    // drag
+    if(data.dragPlaced){
+      Object.keys(data.dragPlaced).forEach(cat=>{
+        const zone=document.getElementById('zone-'+cat);
+        if(!zone)return;
+        data.dragPlaced[cat].forEach(id=>{
+          const chip=document.querySelector(`.chip[data-id="${id}"]`);
+          if(chip){zone.appendChild(chip);chip.classList.add('placed');}
+        });
+      });
+      const placed=document.querySelectorAll('.chip.placed').length;
+      const all=document.querySelectorAll('.chip').length;
+      if(placed>0){
+        const fb=document.getElementById('dragFeedback');
+        fb.textContent=placed===all?'✅ ¡Clasificaste todas las prácticas!':`✅ Clasificadas: ${placed}/${all}`;
+        fb.style.color='#0a6b45';
+      }
+    }
+    // vf
+    if(data.vfAnswers){
+      Object.keys(data.vfAnswers).forEach(idx=>{
+        const chosen=data.vfAnswers[idx];
+        checkVF(parseInt(idx),chosen,vfCorrect[idx]);
+      });
+    }
+    // toast
+    const saved=data.savedAt?` (${data.savedAt})`:'';
+    const toast=document.getElementById('toast');
+    toast.textContent=`📂 Progreso restaurado${saved}`;
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),3000);
+  } catch(e){ /* sin datos previos */ }
+}
+loadProgress();
+function getDragState(){
+  const state={};
+  ['tecnica','critica','etica'].forEach(cat=>{
+    state[cat]=[];
+    document.querySelectorAll(`#zone-${cat} .chip`).forEach(c=>state[cat].push(c.dataset.id));
+  });
+  return state;
+}
+
+/* VF */
+const vfState={};const vfCorrect={0:'F',1:'V',2:'F',3:'V'};
+const vfExplain={0:'Saber usar herramientas no garantiza comprensión crítica ni ética.',1:'Correcto. Los docentes también construyen presencia e identidad en espacios virtuales.',2:'Las prácticas docentes funcionan como modelos culturales para los estudiantes.',3:'Correcto. La ciudadanía digital va más allá de las habilidades técnicas.'};
+let vfScore=0;
+function checkVF(idx,chosen,correct){
+  if(vfState[idx]!==undefined)return;
+  vfState[idx]=chosen;
+  const item=document.getElementById('vf'+idx);
+  const fb=document.getElementById('vf-fb'+idx);
+  const btns=item.querySelectorAll('.vf-btn');
+  const ok=chosen===correct;
+  if(ok)vfScore++;
+  fb.textContent=(ok?'✅ ':'❌ ')+vfExplain[idx];
+  fb.style.color=ok?'#0a6b45':'#8b2020';
+  btns[chosen==='V'?0:1].classList.add(ok?'correct':'wrong');
+  btns.forEach(b=>b.disabled=true);
+  if(Object.keys(vfState).length===4){
+    const s=document.getElementById('vf-score');
+    s.style.display='block';
+    s.textContent='Puntaje: '+vfScore+' / 4 — '+(['¡Seguí intentando!','¡Bien!','¡Muy bien!','¡Excelente!','🎉 ¡Perfecto!'][vfScore]);
+  }
+}
+
+/* DRAG */
+let dragId=null;
+document.querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('dragstart',()=>{dragId=chip.dataset.id;chip.classList.add('dragging')});
+  chip.addEventListener('dragend',()=>chip.classList.remove('dragging'));
+});
+document.querySelectorAll('.drop-zone').forEach(zone=>{
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('over')});
+  zone.addEventListener('dragleave',()=>zone.classList.remove('over'));
+  zone.addEventListener('drop',e=>{
+    e.preventDefault();zone.classList.remove('over');
+    const chip=document.querySelector(`.chip[data-id="${dragId}"]`);
+    if(!chip||chip.classList.contains('placed'))return;
+    if(chip.dataset.correct===zone.dataset.zone){
+      zone.appendChild(chip);chip.classList.add('placed');
+      const placed=document.querySelectorAll('.chip.placed').length;
+      const all=document.querySelectorAll('.chip').length;
+      document.getElementById('dragFeedback').textContent=placed===all?'✅ ¡Clasificaste todas las prácticas!':`✅ ¡Correcto! (${placed}/${all})`;
+      document.getElementById('dragFeedback').style.color='#0a6b45';
+    } else {
+      chip.classList.add('wrong-flash');
+      document.getElementById('dragFeedback').textContent='❌ Esa práctica no va ahí. ¡Intentá de nuevo!';
+      document.getElementById('dragFeedback').style.color='#8b2020';
+      setTimeout(()=>chip.classList.remove('wrong-flash'),1300);
+    }
+  });
+});
+function resetDrag(){
+  const pool=document.getElementById('chipPool');
+  document.querySelectorAll('.chip').forEach(c=>{c.classList.remove('placed','wrong-flash','dragging');pool.appendChild(c)});
+  document.querySelectorAll('.drop-zone').forEach(z=>z.classList.remove('over'));
+  document.getElementById('dragFeedback').textContent='';
+}
+
+/* BLANKS */
+const blanksAns={b1:'críticas',b2:'cultura',b3:'crítica'};
+function norm(s){return s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function checkBlanks(){
+  let ok=0;
+  Object.keys(blanksAns).forEach(id=>{
+    const inp=document.getElementById(id);
+    const correct=norm(inp.value)===norm(blanksAns[id]);
+    inp.className='blank'+(correct?' ok':' error');
+    if(correct)ok++;
+  });
+  const r=document.getElementById('blanks-result');
+  r.textContent=ok===3?'🎉 ¡Completaste todas las afirmaciones correctamente!':`✅ ${ok} / 3 correctas. Revisá las marcadas en rojo.`;
+  r.style.color=ok===3?'#0a6b45':'#8b2020';
+}
+function resetBlanks(){
+  ['b1','b2','b3'].forEach(id=>{const i=document.getElementById(id);i.value='';i.className='blank'});
+  document.getElementById('blanks-result').textContent='';
+}
+</script>
+</body>
+</html>
